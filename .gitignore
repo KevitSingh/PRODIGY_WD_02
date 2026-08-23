@@ -1,0 +1,14 @@
+# Operating System Files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Node / Dependencies
+node_modules/
+npm-debug.log*
+
+# IDE / Editor Files
+.vscode/
+.idea/
+*.swp
+*.tmp

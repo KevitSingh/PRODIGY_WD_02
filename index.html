@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A sleek, modern, high-precision Stopwatch Web Application with lap timing, visual stats, keyboard shortcuts, and sound effects.">
+    <title>Chrono | Modern Precision Stopwatch</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons (CDN) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="background-glow"></div>
+    <div class="background-grid"></div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="brand">
+                <i data-lucide="timer" class="brand-icon"></i>
+                <div class="brand-text">
+                    <span class="brand-tag">Task 02 • Prodigy InfoTech</span>
+                    <h1 class="brand-title">CHRONO <span>STOPWATCH</span></h1>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button id="sound-toggle" class="icon-btn" title="Toggle Sound Effects" aria-label="Toggle Sound Effects">
+                    <i data-lucide="volume-2" id="sound-icon"></i>
+                </button>
+                <button id="theme-toggle" class="icon-btn" title="Toggle Light/Dark Theme" aria-label="Toggle Light/Dark Theme">
+                    <i data-lucide="moon" id="theme-icon"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Timer Card -->
+            <section class="timer-section">
+                <div class="dial-container">
+                    <!-- SVG Circular Progress Bar -->
+                    <svg class="progress-ring" viewBox="0 0 320 320">
+                        <defs>
+                            <linearGradient id="ring-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#38bdf8" />
+                                <stop offset="50%" stop-color="#818cf8" />
+                                <stop offset="100%" stop-color="#c084fc" />
+                            </linearGradient>
+                            <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+                                <feGaussianBlur stdDeviation="5" result="blur" />
+                                <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                            </filter>
+                        </defs>
+                        <!-- Background Circle -->
+                        <circle class="ring-bg" cx="160" cy="160" r="142" />
+                        <!-- Animated Progress Ring -->
+                        <circle id="progress-bar" class="ring-progress" cx="160" cy="160" r="142" />
+                        <!-- Tick marks ring -->
+                        <g class="ticks-group" id="ticks-group" transform="translate(160, 160)"></g>
+                    </svg>
+
+                    <!-- Inner Timer Display -->
+                    <div class="dial-center">
+                        <div class="status-badge" id="status-badge">
+                            <span class="status-dot"></span>
+                            <span id="status-text">READY</span>
+                        </div>
+
+                        <div class="timer-display">
+                            <div class="time-main">
+                                <span id="display-hours" class="time-unit">00</span><span class="colon">:</span><span id="display-minutes" class="time-unit">00</span><span class="colon">:</span><span id="display-seconds" class="time-unit">00</span>
+                            </div>
+                            <div class="time-sub">
+                                <span id="display-ms" class="time-ms">.000</span>
+                            </div>
+                        </div>
+
+                        <div class="current-lap-preview" id="current-lap-preview">
+                            Lap <span id="preview-lap-num">1</span>: <span id="preview-lap-time">00:00.000</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Control Buttons -->
+                <div class="controls">
+                    <button id="reset-btn" class="btn btn-secondary" disabled title="Reset (R)">
+                        <i data-lucide="rotate-ccw"></i>
+                        <span>Reset</span>
+                    </button>
+
+                    <button id="start-btn" class="btn btn-primary" title="Start / Pause (Space)">
+                        <i data-lucide="play" id="start-icon"></i>
+                        <span id="start-text">Start</span>
+                    </button>
+
+                    <button id="lap-btn" class="btn btn-secondary" disabled title="Record Lap (L)">
+                        <i data-lucide="flag"></i>
+                        <span>Lap</span>
+                    </button>
+                </div>
+
+                <div class="keyboard-hints">
+                    <span class="key-tag"><kbd>Space</kbd> Start/Pause</span>
+                    <span class="key-tag"><kbd>L</kbd> Lap</span>
+                    <span class="key-tag"><kbd>R</kbd> Reset</span>
+                </div>
+            </section>
+
+            <!-- Laps & Stats Section -->
+            <section class="laps-section">
+                <!-- Stats Overview Bar -->
+                <div class="stats-overview">
+                    <div class="stat-card">
+                        <div class="stat-icon laps-icon"><i data-lucide="list"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-label">Total Laps</span>
+                            <span class="stat-value" id="stat-count">0</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon fast-icon"><i data-lucide="zap"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-label">Fastest Lap</span>
+                            <span class="stat-value" id="stat-fastest">--:--.--</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon slow-icon"><i data-lucide="turtle"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-label">Slowest Lap</span>
+                            <span class="stat-value" id="stat-slowest">--:--.--</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon avg-icon"><i data-lucide="activity"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-label">Average Lap</span>
+                            <span class="stat-value" id="stat-avg">--:--.--</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lap Table Header / Controls -->
+                <div class="laps-header">
+                    <h2 class="laps-title">
+                        <i data-lucide="history"></i> Lap Splits History
+                    </h2>
+                    <div class="laps-actions">
+                        <button id="export-btn" class="btn-text" disabled title="Export as CSV">
+                            <i data-lucide="download"></i> Export CSV
+                        </button>
+                        <button id="clear-laps-btn" class="btn-text btn-text-danger" disabled title="Clear Laps">
+                            <i data-lucide="trash-2"></i> Clear History
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Laps Scrollable Table -->
+                <div class="table-container">
+                    <table class="laps-table">
+                        <thead>
+                            <tr>
+                                <th>Lap #</th>
+                                <th>Lap Time</th>
+                                <th>Overall Time</th>
+                                <th class="text-right">Highlight</th>
+                            </tr>
+                        </thead>
+                        <tbody id="laps-list">
+                            <!-- Dynamically populated laps -->
+                            <tr class="empty-row" id="empty-state">
+                                <td colspan="4">
+                                    <div class="empty-box">
+                                        <i data-lucide="clock-4"></i>
+                                        <p>No laps recorded yet</p>
+                                        <span>Press Start then click Lap to record splits</span>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>Crafted with precision • <a href="https://github.com/KevitSingh/PRODIGY_WD_02.git" target="_blank" rel="noopener">PRODIGY_WD_02 Repository</a></p>
+        </footer>
+    </div>
+
+    <!-- Script -->
+    <script src="script.js"></script>
+    <script>
+        // Initialize Lucide Icons
+        if (window.lucide) {
+            lucide.createIcons();
+        }
+    </script>
+</body>
+</html>
